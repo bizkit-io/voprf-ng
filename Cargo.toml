@@ -56,3 +56,15 @@ sha2 = "0.11"
 all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 targets = []
+
+# The tests and benchmarks run on our p384 fork, which multiplies points with BoringSSL's nistz
+# assembly. It builds on elliptic-curves master, so the crates it shares with p256 and p521 come
+# from the same branch.
+[patch.crates-io]
+hash2curve = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
+p256 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
+p384 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
+p521 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
+primefield = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
+primeorder = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
+wnaf = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }

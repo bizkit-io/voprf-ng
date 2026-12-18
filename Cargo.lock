@@ -54,6 +54,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "cc"
+version = "1.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915"
+dependencies = [
+ "find-msvc-tools",
+ "shlex",
+]
+
+[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -256,6 +266,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "64cd1e32ddd350061ae6edb1b082d7c54915b5c672c389143b9a63403a109f24"
 
 [[package]]
+name = "find-msvc-tools"
+version = "0.1.18"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
+
+[[package]]
 name = "fnv"
 version = "1.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -299,8 +315,7 @@ dependencies = [
 [[package]]
 name = "hash2curve"
 version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1eaf40612d7d854743e7189228a6d528f0f6e8502cf6a0cb831d28a218b7f3f6"
+source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-backend#f1fa6dfd44a0bc62fd089e87205370c89229163c"
 dependencies = [
  "digest",
  "elliptic-curve",
@@ -366,8 +381,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 [[package]]
 name = "p256"
 version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2c9239b2dbc807adbbe147e8cf72ea7450c3a0aabe62cb8e75ff4ec22e1f72a"
+source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-backend#f1fa6dfd44a0bc62fd089e87205370c89229163c"
 dependencies = [
  "elliptic-curve",
  "hash2curve",
@@ -379,9 +393,10 @@ dependencies = [
 [[package]]
 name = "p384"
 version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d17b851e6b3e378ab4ecb07fa2ed23f4d15f075735f8fec9fa1e7bdce5f8301f"
+source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-backend#f1fa6dfd44a0bc62fd089e87205370c89229163c"
 dependencies = [
+ "cc",
+ "cpufeatures",
  "elliptic-curve",
  "fiat-crypto",
  "hash2curve",
@@ -392,9 +407,8 @@ dependencies = [
 
 [[package]]
 name = "p521"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ad64cc32c2dc466317c12ee5853e61f159f9eab1fe7efade0395dc2e7b43449"
+version = "0.14.1"
+source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-backend#f1fa6dfd44a0bc62fd089e87205370c89229163c"
 dependencies = [
  "base16ct",
  "elliptic-curve",
@@ -416,8 +430,7 @@ dependencies = [
 [[package]]
 name = "primefield"
 version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c555a6e4eb7d4e158fcb028c835c3b8642206ddc279b5c6b202ef9a8bdb592f4"
+source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-backend#f1fa6dfd44a0bc62fd089e87205370c89229163c"
 dependencies = [
  "crypto-bigint",
  "crypto-common",
@@ -430,8 +443,7 @@ dependencies = [
 [[package]]
 name = "primeorder"
 version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c9f42978c78a00e3d68f69fc03e57a234debae69da4020a4fb588fcdcd07b06"
+source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-backend#f1fa6dfd44a0bc62fd089e87205370c89229163c"
 dependencies = [
  "elliptic-curve",
  "primefield",
@@ -686,6 +698,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "shlex"
+version = "2.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
+
+[[package]]
 name = "subtle"
 version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -811,9 +829,8 @@ checksum = "f17a85883d4e6d00e8a97c586de764dabcc06133f7f1d55dce5cdc070ad7fe59"
 
 [[package]]
 name = "wnaf"
-version = "0.14.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "795ca18b3fdb5e62bf982199278341ddcf7ebf7d32e25e212ad05d496e95f6fa"
+version = "0.14.3"
+source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-backend#f1fa6dfd44a0bc62fd089e87205370c89229163c"
 dependencies = [
  "ff",
  "group",

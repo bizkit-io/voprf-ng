@@ -1,0 +1,3 @@
+# Selects the nistz assembly backend of the patched p384.
+[build]
+rustflags = ["--cfg", "p384_backend=\"asm\""]
