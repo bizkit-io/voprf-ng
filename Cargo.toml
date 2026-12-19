@@ -11,7 +11,7 @@ rust-version = "1.88"
 version = "0.6.0"
 
 [features]
-alloc = []
+alloc = ["curve25519-dalek?/alloc"]
 danger = []
 default = ["ristretto255-ciphersuite", "dep:serde"]
 ristretto255 = ["dep:curve25519-dalek"]
@@ -43,9 +43,9 @@ zeroize = { version = "1.9", default-features = false }
 
 [dev-dependencies]
 hex = "0.4"
-p256 = { version = "0.14", default-features = false, features = ["oprf"] }
-p384 = { version = "0.14", default-features = false, features = ["oprf"] }
-p521 = { version = "0.14", default-features = false, features = ["oprf"] }
+p256 = { version = "0.14", default-features = false, features = ["alloc", "oprf"] }
+p384 = { version = "0.14", default-features = false, features = ["alloc", "oprf"] }
+p521 = { version = "0.14", default-features = false, features = ["alloc", "oprf"] }
 proptest = "1"
 rand = "0.10"
 regex = "1"

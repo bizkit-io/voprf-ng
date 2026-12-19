@@ -3,6 +3,8 @@
 //! Handles the serialization of each of the components used in the VOPRF
 //! protocol
 
+#[cfg(feature = "alloc")]
+use alloc::vec::Vec;
 use hybrid_array::typenum::{Sum, Unsigned};
 use hybrid_array::Array;
 
@@ -220,6 +222,15 @@ impl<CS: CipherSuite> EvaluationElement<CS> {
     /// Serialization into bytes
     pub fn serialize(&self) -> Array<u8, EvaluationElementLen<CS>> {
         CS::Group::serialize_elem(self.0)
+    }
+
+    /// Serializes several elements into bytes. This is faster than
+    /// [`serialize`](Self::serialize) on each element for groups that share
+    /// work between the elements.
+    #[cfg(feature = "alloc")]
+    pub fn serialize_batch(elements: &[Self]) -> Vec<Array<u8, EvaluationElementLen<CS>>> {
+        let elems: Vec<_> = elements.iter().map(|element| element.0).collect();
+        CS::Group::serialize_elems(&elems)
     }
 
     /// Deserialization from bytes

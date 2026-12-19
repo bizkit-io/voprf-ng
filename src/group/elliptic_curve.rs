@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
+#[cfg(feature = "alloc")]
+use alloc::vec::Vec;
 use core::ops::{Add, Mul};
 
 use digest::block_api::BlockSizeUser;
 use digest::{FixedOutput, HashMarker};
-use elliptic_curve::ops::Reduce;
+use elliptic_curve::ops::{LinearCombination, Reduce};
+use elliptic_curve::point::BatchNormalize;
 use elliptic_curve::sec1::{FromSec1Point, ModulusSize, ToSec1Point};
 use elliptic_curve::{
-    AffinePoint, Field, FieldBytesSize, Generate, Group as _, NonZeroScalar, PrimeField,
-    ProjectivePoint, PublicKey, Scalar, SecretKey,
+    AffinePoint, CurveArithmetic, Field, FieldBytesSize, Generate, Group as _, NonZeroScalar,
+    PrimeField, ProjectivePoint, PublicKey, Scalar, SecretKey,
 };
 use hash2curve::{ExpandMsgXmd, MapToCurve};
 use hybrid_array::typenum::{IsGreaterOrEqual, IsLessOrEqual, Prod, Sum, True, U2};
@@ -22,6 +25,24 @@ type ElemLen<C> = <ScalarLen<C> as ModulusSize>::CompressedPointSize;
 type ScalarLen<C> = FieldBytesSize<C>;
 type HashToFieldLen<C> = <C as MapToCurve>::Length;
 
+/// How many points [`Group::serialize_elems`] converts to affine coordinates
+/// with one field inversion. A fixed size works without the `alloc` feature of
+/// the curve crate.
+const SERIALIZE_BATCH_SIZE: usize = 32;
+
+fn serialize_compressed<C, P>(point: &P) -> Array<u8, ElemLen<C>>
+where
+    C: CurveArithmetic,
+    FieldBytesSize<C>: ModulusSize,
+    P: ToSec1Point<C>,
+{
+    let bytes = point.to_sec1_point(true);
+    let bytes = bytes.as_bytes();
+    let mut result = Array::default();
+    result[..bytes.len()].copy_from_slice(bytes);
+    result
+}
+
 impl<C> Group for C
 where
     C: MapToCurve,
@@ -29,6 +50,11 @@ where
     ProjectivePoint<Self>: ToSec1Point<Self>,
     ScalarLen<Self>: ModulusSize,
     AffinePoint<Self>: FromSec1Point<Self> + ToSec1Point<Self>,
+    ProjectivePoint<Self>: LinearCombination<[(ProjectivePoint<Self>, Scalar<Self>)]>
+        + BatchNormalize<
+            [ProjectivePoint<Self>; SERIALIZE_BATCH_SIZE],
+            Output = [AffinePoint<Self>; SERIALIZE_BATCH_SIZE],
+        >,
     Scalar<Self>: Reduce<Array<u8, HashToFieldLen<Self>>>,
     // `VoprfClientLen`, `PoprfClientLen`, `VoprfServerLen`, `PoprfServerLen`
     ScalarLen<Self>: Add<ElemLen<Self>>,
@@ -86,11 +112,30 @@ where
     }
 
     fn serialize_elem(elem: Self::Elem) -> Array<u8, Self::ElemLen> {
-        let bytes = elem.to_sec1_point(true);
-        let bytes = bytes.as_bytes();
-        let mut result = Array::default();
-        result[..bytes.len()].copy_from_slice(bytes);
-        result
+        serialize_compressed::<Self, _>(&elem)
+    }
+
+    #[cfg(feature = "alloc")]
+    fn serialize_elems(elems: &[Self::Elem]) -> Vec<Array<u8, Self::ElemLen>> {
+        let mut serialized = Vec::with_capacity(elems.len());
+        for chunk in elems.chunks(SERIALIZE_BATCH_SIZE) {
+            let mut points = [ProjectivePoint::<Self>::identity(); SERIALIZE_BATCH_SIZE];
+            points[..chunk.len()].copy_from_slice(chunk);
+            let affine_points = ProjectivePoint::<Self>::batch_normalize(&points);
+            serialized.extend(
+                affine_points[..chunk.len()]
+                    .iter()
+                    .map(serialize_compressed::<Self, _>),
+            );
+        }
+        serialized
+    }
+
+    #[cfg(feature = "alloc")]
+    fn lincomb_vartime(elems: &[Self::Elem], scalars: &[Self::Scalar]) -> Self::Elem {
+        debug_assert_eq!(elems.len(), scalars.len());
+        let pairs: Vec<_> = elems.iter().copied().zip(scalars.iter().copied()).collect();
+        ProjectivePoint::<Self>::lincomb_vartime(pairs.as_slice())
     }
 
     fn deserialize_elem(element_bits: &[u8]) -> Result<Self::Elem> {

@@ -6,6 +6,8 @@ mod elliptic_curve;
 #[cfg(feature = "ristretto255")]
 mod ristretto;
 
+#[cfg(feature = "alloc")]
+use alloc::vec::Vec;
 use core::ops::{Add, Mul, Sub};
 
 use digest::block_api::BlockSizeUser;
@@ -100,6 +102,31 @@ where
 
     /// Serializes the `self` group element
     fn serialize_elem(elem: Self::Elem) -> Array<u8, Self::ElemLen>;
+
+    /// Serializes several group elements. Groups that can share work between
+    /// the elements, like the field inversion of the conversion to affine
+    /// coordinates, should override this.
+    #[cfg(feature = "alloc")]
+    fn serialize_elems(elems: &[Self::Elem]) -> Vec<Array<u8, Self::ElemLen>> {
+        elems
+            .iter()
+            .map(|elem| Self::serialize_elem(*elem))
+            .collect()
+    }
+
+    /// Computes the sum of `elems[i] * scalars[i]`. This may run in variable
+    /// time, so it must only be used with public elements and scalars. Groups
+    /// with a multi-scalar multiplication should override this.
+    #[cfg(feature = "alloc")]
+    fn lincomb_vartime(elems: &[Self::Elem], scalars: &[Self::Scalar]) -> Self::Elem {
+        debug_assert_eq!(elems.len(), scalars.len());
+        elems
+            .iter()
+            .zip(scalars)
+            .fold(Self::identity_elem(), |sum, (elem, scalar)| {
+                *elem * scalar + &sum
+            })
+    }
 
     /// Return an element from its fixed-length bytes representation. If the
     /// element is the identity element, return an error.

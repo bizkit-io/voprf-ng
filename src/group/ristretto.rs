@@ -6,6 +6,8 @@ use curve25519_dalek::constants::RISTRETTO_BASEPOINT_POINT;
 use curve25519_dalek::ristretto::{CompressedRistretto, RistrettoPoint};
 use curve25519_dalek::scalar::Scalar;
 use curve25519_dalek::traits::Identity;
+#[cfg(feature = "alloc")]
+use curve25519_dalek::traits::VartimeMultiscalarMul;
 use digest::block_api::BlockSizeUser;
 use digest::{FixedOutput, HashMarker};
 use hash2curve::{ExpandMsg, ExpandMsgXmd, Expander};
@@ -84,6 +86,12 @@ impl Group for Ristretto255 {
     // serialization of a group element
     fn serialize_elem(elem: Self::Elem) -> Array<u8, Self::ElemLen> {
         elem.compress().to_bytes().into()
+    }
+
+    #[cfg(feature = "alloc")]
+    fn lincomb_vartime(elems: &[Self::Elem], scalars: &[Self::Scalar]) -> Self::Elem {
+        debug_assert_eq!(elems.len(), scalars.len());
+        RistrettoPoint::vartime_multiscalar_mul(scalars, elems)
     }
 
     fn deserialize_elem(element_bits: &[u8]) -> Result<Self::Elem> {

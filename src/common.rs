@@ -2,6 +2,8 @@
 
 //! Common functionality between multiple OPRF modes.
 
+#[cfg(feature = "alloc")]
+use alloc::vec::Vec;
 use core::convert::TryFrom;
 use core::ops::Add;
 
@@ -276,14 +278,8 @@ fn compute_composites<
         .finalize();
     let seed_len = i2osp_2_array::<<CS::Hash as OutputSizeUser>::OutputSize>();
 
-    let mut m = CS::Group::identity_elem();
-    let mut z = CS::Group::identity_elem();
-
-    for (i, (c, d)) in (0..len).zip(c_slice.zip(d_slice)) {
-        // Ci = GG.SerializeElement(Cs[i])
-        let ci = CS::Group::serialize_elem(c);
-        // Di = GG.SerializeElement(Ds[i])
-        let di = CS::Group::serialize_elem(d);
+    let dst = Dst::new::<CS, _>(STR_HASH_TO_SCALAR, mode);
+    let composite_scalar = |i: u16, ci: &[u8], di: &[u8]| {
         // h2Input = I2OSP(len(seed), 2) || seed || I2OSP(i, 2) ||
         //           I2OSP(len(Ci), 2) || Ci ||
         //           I2OSP(len(Di), 2) || Di ||
@@ -293,25 +289,61 @@ fn compute_composites<
             &seed,
             &i.to_be_bytes(),
             &elem_len,
-            &ci,
+            ci,
             &elem_len,
-            &di,
+            di,
             &STR_COMPOSITE,
         ];
-
-        let dst = Dst::new::<CS, _>(STR_HASH_TO_SCALAR, mode);
         // This can't fail, the size of the `input` is known.
-        let di = CS::Group::hash_to_scalar::<CS::Hash>(&h2_input, &dst.as_dst()).unwrap();
-        m = c * &di + &m;
-        z = match k_option {
-            Some(_) => z,
-            None => d * &di + &z,
-        };
-    }
+        CS::Group::hash_to_scalar::<CS::Hash>(&h2_input, &dst.as_dst()).unwrap()
+    };
 
-    z = match k_option {
-        Some(k) => m * &k,
-        None => z,
+    #[cfg(feature = "alloc")]
+    let (m, z) = {
+        let cs: Vec<_> = c_slice.collect();
+        let ds: Vec<_> = d_slice.collect();
+        // Ci = GG.SerializeElement(Cs[i])
+        let serialized_cs = CS::Group::serialize_elems(&cs);
+        // Di = GG.SerializeElement(Ds[i])
+        let serialized_ds = CS::Group::serialize_elems(&ds);
+        let scalars: Vec<_> = (0..len)
+            .zip(serialized_cs.iter().zip(&serialized_ds))
+            .map(|(i, (ci, di))| composite_scalar(i, ci, di))
+            .collect();
+        // The composites only combine public values: the elements are sent
+        // between client and server, and the scalars are hashed from them. So
+        // they may be computed in variable time, unlike `Z = k * M`.
+        let m = CS::Group::lincomb_vartime(&cs, &scalars);
+        let z = match k_option {
+            Some(k) => m * &k,
+            None => CS::Group::lincomb_vartime(&ds, &scalars),
+        };
+        (m, z)
+    };
+
+    #[cfg(not(feature = "alloc"))]
+    let (m, z) = {
+        let mut m = CS::Group::identity_elem();
+        let mut z = CS::Group::identity_elem();
+
+        for (i, (c, d)) in (0..len).zip(c_slice.zip(d_slice)) {
+            // Ci = GG.SerializeElement(Cs[i])
+            let ci = CS::Group::serialize_elem(c);
+            // Di = GG.SerializeElement(Ds[i])
+            let di = CS::Group::serialize_elem(d);
+            let di = composite_scalar(i, &ci, &di);
+            m = c * &di + &m;
+            z = match k_option {
+                Some(_) => z,
+                None => d * &di + &z,
+            };
+        }
+
+        z = match k_option {
+            Some(k) => m * &k,
+            None => z,
+        };
+        (m, z)
     };
 
     Ok((m, z))
