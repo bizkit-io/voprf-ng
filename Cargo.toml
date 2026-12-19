@@ -61,10 +61,10 @@ targets = []
 # assembly. It builds on elliptic-curves master, so the crates it shares with p256 and p521 come
 # from the same branch.
 [patch.crates-io]
-hash2curve = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
-p256 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
-p384 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
-p521 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
-primefield = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
-primeorder = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
-wnaf = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-backend" }
+hash2curve = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
+p256 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
+p384 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
+p521 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
+primefield = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
+primeorder = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
+wnaf = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
