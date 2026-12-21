@@ -44,7 +44,8 @@ zeroize = { version = "1.9", default-features = false }
 [dev-dependencies]
 hex = "0.4"
 p256 = { version = "0.14", default-features = false, features = ["alloc", "oprf"] }
-p384 = { version = "0.14", default-features = false, features = ["alloc", "oprf"] }
+# p384 with BoringSSL's nistz assembly, under the name p384.
+p384 = { package = "p384-nistz", version = "0.14", default-features = false, features = ["alloc", "oprf"] }
 p521 = { version = "0.14", default-features = false, features = ["alloc", "oprf"] }
 proptest = "1"
 rand = "0.10"
@@ -56,15 +57,3 @@ sha2 = "0.11"
 all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 targets = []
-
-# The tests and benchmarks run on our p384 fork, which multiplies points with BoringSSL's nistz
-# assembly. It builds on elliptic-curves master, so the crates it shares with p256 and p521 come
-# from the same branch.
-[patch.crates-io]
-hash2curve = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
-p256 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
-p384 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
-p521 = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
-primefield = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
-primeorder = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }
-wnaf = { git = "https://github.com/bizkit-io/elliptic-curves.git", branch = "nistz-lincomb" }

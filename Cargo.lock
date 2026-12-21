@@ -375,7 +375,8 @@ dependencies = [
 [[package]]
 name = "hash2curve"
 version = "0.14.0"
-source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-lincomb#a9287c076e89e11244d36c784597db8851c60ced"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1eaf40612d7d854743e7189228a6d528f0f6e8502cf6a0cb831d28a218b7f3f6"
 dependencies = [
  "digest",
  "elliptic-curve",
@@ -457,7 +458,8 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 [[package]]
 name = "p256"
 version = "0.14.0"
-source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-lincomb#a9287c076e89e11244d36c784597db8851c60ced"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d2c9239b2dbc807adbbe147e8cf72ea7450c3a0aabe62cb8e75ff4ec22e1f72a"
 dependencies = [
  "ecdsa",
  "elliptic-curve",
@@ -468,9 +470,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "p384"
+name = "p384-nistz"
 version = "0.14.0"
-source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-lincomb#a9287c076e89e11244d36c784597db8851c60ced"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4b48a94aad595e2f343ac5cb53c349b338e4151dddbbfa06437195231392ba38"
 dependencies = [
  "cc",
  "cpufeatures",
@@ -479,14 +482,16 @@ dependencies = [
  "fiat-crypto",
  "hash2curve",
  "primefield",
- "primeorder",
+ "serdect",
  "sha2",
+ "wnaf",
 ]
 
 [[package]]
 name = "p521"
 version = "0.14.1"
-source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-lincomb#a9287c076e89e11244d36c784597db8851c60ced"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8e6634cd83c1e13e476d1ffefb06c9c070ec60c3f556cd6f5191fe495759dc08"
 dependencies = [
  "base16ct",
  "ecdsa",
@@ -510,7 +515,8 @@ dependencies = [
 [[package]]
 name = "primefield"
 version = "0.14.0"
-source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-lincomb#a9287c076e89e11244d36c784597db8851c60ced"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c555a6e4eb7d4e158fcb028c835c3b8642206ddc279b5c6b202ef9a8bdb592f4"
 dependencies = [
  "crypto-bigint",
  "crypto-common",
@@ -523,7 +529,8 @@ dependencies = [
 [[package]]
 name = "primeorder"
 version = "0.14.0"
-source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-lincomb#a9287c076e89e11244d36c784597db8851c60ced"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5c9f42978c78a00e3d68f69fc03e57a234debae69da4020a4fb588fcdcd07b06"
 dependencies = [
  "elliptic-curve",
  "primefield",
@@ -890,7 +897,7 @@ dependencies = [
  "hex",
  "hybrid-array",
  "p256",
- "p384",
+ "p384-nistz",
  "p521",
  "proptest",
  "rand",
@@ -938,8 +945,9 @@ dependencies = [
 
 [[package]]
 name = "wnaf"
-version = "0.14.3"
-source = "git+https://github.com/bizkit-io/elliptic-curves.git?branch=nistz-lincomb#a9287c076e89e11244d36c784597db8851c60ced"
+version = "0.14.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "795ca18b3fdb5e62bf982199278341ddcf7ebf7d32e25e212ad05d496e95f6fa"
 dependencies = [
  "ff",
  "group",
